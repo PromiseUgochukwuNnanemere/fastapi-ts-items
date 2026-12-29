@@ -1,10 +1,14 @@
+﻿# Python
 backend/venv/
-backend/.pytest_cache/
-backend/__pycache__/
 **/__pycache__/
+**/.pytest_cache/
 *.pyc
 backend/items.db
 
+# Node / Vite
+node_modules/
+dist/
+
+# Env
 .env
 **/.env
-node_modules/
