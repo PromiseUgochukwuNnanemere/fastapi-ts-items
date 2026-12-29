@@ -79,3 +79,19 @@ def test_404_on_second_delete():
     item_id = r.json()["id"]
     assert client.delete(f"/items/{item_id}").status_code == 204
     assert client.delete(f"/items/{item_id}").status_code == 404
+
+
+def test_patch_updates_only_description():
+    r = client.post("/items", json={"name": "apple", "description": "fruit"})
+    item_id = r.json()["id"]
+
+    r = client.patch(f"/items/{item_id}", json={"description": "red fruit"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["name"] == "apple"  # unchanged
+    assert body["description"] == "red fruit"
+
+
+def test_patch_unknown_id_returns_404():
+    r = client.patch("/items/999", json={"name": "x"})
+    assert r.status_code == 404

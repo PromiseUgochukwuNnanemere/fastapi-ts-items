@@ -51,6 +51,19 @@ def update_item(item_id: int, item: schemas.ItemUpdate, db: Session = Depends(ge
     return db_item
 
 
+@app.patch("/items/{item_id}", response_model=schemas.ItemOut)
+def patch_item(item_id: int, item: schemas.ItemPatch, db: Session = Depends(get_db)):
+    db_item = db.query(models.Item).filter(models.Item.id == item_id).first()
+    if not db_item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    data = item.model_dump(exclude_unset=True)
+    for field, value in data.items():
+        setattr(db_item, field, value)
+    db.commit()
+    db.refresh(db_item)
+    return db_item
+
+
 @app.delete("/items/{item_id}", status_code=204)
 def delete_item(item_id: int, db: Session = Depends(get_db)):
     db_item = db.query(models.Item).filter(models.Item.id == item_id).first()
